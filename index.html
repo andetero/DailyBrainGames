@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Brain Games</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #09090f;
+    --surface: #12121e;
+    --cyan: #00e6ff;
+    --magenta: #ff1ed2;
+    --purple: #a000ff;
+    --yellow: #ffdc00;
+    --text: #f0eeff;
+    --muted: #7a7a9a;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,230,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,230,255,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Nav */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.2rem 2rem;
+    background: rgba(9,9,15,0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(0,230,255,0.08);
+  }
+
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.1rem;
+    letter-spacing: -0.02em;
+    background: linear-gradient(90deg, var(--cyan), var(--magenta));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  nav a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: color 0.2s;
+  }
+  nav a:hover { color: var(--text); }
+
+  .nav-links { display: flex; gap: 2rem; }
+
+  /* Hero */
+  .hero {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 8rem 2rem 4rem;
+  }
+
+  .hero-glow {
+    position: absolute;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(160,0,255,0.15) 0%, transparent 70%);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(0,230,255,0.08);
+    border: 1px solid rgba(0,230,255,0.2);
+    border-radius: 999px;
+    padding: 0.4rem 1rem;
+    font-size: 0.8rem;
+    color: var(--cyan);
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 2rem;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(3rem, 8vw, 6rem);
+    line-height: 1.0;
+    letter-spacing: -0.03em;
+    margin-bottom: 1.5rem;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+
+  .hero h1 span.cyan  { color: var(--cyan); }
+  .hero h1 span.mag   { color: var(--magenta); }
+
+  .hero p {
+    font-size: clamp(1rem, 2vw, 1.2rem);
+    color: var(--muted);
+    max-width: 520px;
+    line-height: 1.7;
+    margin-bottom: 2.5rem;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+
+  .hero-cta {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    animation: fadeUp 0.6s 0.3s ease both;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--cyan);
+    color: #000;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    padding: 0.85rem 1.8rem;
+    border-radius: 999px;
+    text-decoration: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 0 30px rgba(0,230,255,0.3);
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 50px rgba(0,230,255,0.5);
+  }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: transparent;
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 0.95rem;
+    padding: 0.85rem 1.8rem;
+    border-radius: 999px;
+    text-decoration: none;
+    border: 1px solid rgba(255,255,255,0.15);
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .btn-secondary:hover {
+    border-color: rgba(255,255,255,0.35);
+    transform: translateY(-2px);
+  }
+
+  /* Games section */
+  .games {
+    position: relative;
+    z-index: 1;
+    padding: 6rem 2rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    margin-bottom: 1rem;
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(2rem, 4vw, 3rem);
+    letter-spacing: -0.03em;
+    margin-bottom: 1rem;
+  }
+
+  .section-sub {
+    color: var(--muted);
+    font-size: 1rem;
+    max-width: 480px;
+    line-height: 1.7;
+    margin-bottom: 3.5rem;
+  }
+
+  .games-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .game-card {
+    background: var(--surface);
+    border-radius: 20px;
+    padding: 2rem;
+    border: 1px solid rgba(255,255,255,0.06);
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s, border-color 0.3s;
+  }
+  .game-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(255,255,255,0.12);
+  }
+
+  .game-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+  .game-card.cyan-card::before  { background: linear-gradient(90deg, var(--cyan), transparent); }
+  .game-card.mag-card::before   { background: linear-gradient(90deg, var(--magenta), transparent); }
+  .game-card.purp-card::before  { background: linear-gradient(90deg, var(--purple), transparent); }
+
+  .game-icon {
+    width: 52px; height: 52px;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.6rem;
+    margin-bottom: 1.2rem;
+  }
+  .cyan-card  .game-icon { background: rgba(0,230,255,0.12); }
+  .mag-card   .game-icon { background: rgba(255,30,210,0.12); }
+  .purp-card  .game-icon { background: rgba(160,0,255,0.12); }
+
+  .game-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1.2rem;
+    margin-bottom: 0.6rem;
+  }
+  .cyan-card h3  { color: var(--cyan); }
+  .mag-card h3   { color: var(--magenta); }
+  .purp-card h3  { color: #c46fff; }
+
+  .game-card p {
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.7;
+  }
+
+  /* Features */
+  .features {
+    position: relative;
+    z-index: 1;
+    padding: 6rem 2rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.5rem;
+    margin-top: 3rem;
+  }
+
+  .feature-item {
+    padding: 1.5rem;
+    border-radius: 14px;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .feature-item .fi {
+    font-size: 1.5rem;
+    margin-bottom: 0.8rem;
+    display: block;
+  }
+
+  .feature-item h4 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .feature-item p {
+    color: var(--muted);
+    font-size: 0.85rem;
+    line-height: 1.6;
+  }
+
+  /* CTA Banner */
+  .cta-banner {
+    position: relative;
+    z-index: 1;
+    margin: 2rem auto 6rem;
+    max-width: 800px;
+    padding: 0 2rem;
+  }
+
+  .cta-inner {
+    background: linear-gradient(135deg, rgba(0,230,255,0.08), rgba(160,0,255,0.08));
+    border: 1px solid rgba(0,230,255,0.15);
+    border-radius: 24px;
+    padding: 3.5rem 2.5rem;
+    text-align: center;
+  }
+
+  .cta-inner h2 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(1.8rem, 3vw, 2.5rem);
+    letter-spacing: -0.03em;
+    margin-bottom: 1rem;
+  }
+
+  .cta-inner p {
+    color: var(--muted);
+    margin-bottom: 2rem;
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+
+  /* Footer */
+  footer {
+    position: relative;
+    z-index: 1;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    padding: 2rem;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+
+  footer a { color: var(--muted); text-decoration: none; }
+  footer a:hover { color: var(--text); }
+  footer .footer-links { display: flex; gap: 2rem; justify-content: center; margin-bottom: 1rem; }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* App Store badge */
+  .app-store-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    background: #000;
+    border: 1.5px solid rgba(255,255,255,0.2);
+    border-radius: 12px;
+    padding: 0.6rem 1.2rem;
+    text-decoration: none;
+    color: var(--text);
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .app-store-badge:hover {
+    border-color: rgba(255,255,255,0.4);
+    transform: translateY(-2px);
+  }
+  .app-store-badge .badge-text { text-align: left; }
+  .app-store-badge .badge-sub { font-size: 0.65rem; color: var(--muted); display: block; }
+  .app-store-badge .badge-main { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem; display: block; }
+
+  /* Divider */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.06), transparent);
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  @media (max-width: 600px) {
+    .nav-links { display: none; }
+    .hero h1 { font-size: 2.8rem; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">Daily Brain Games</div>
+  <div class="nav-links">
+    <a href="#games">Games</a>
+    <a href="#features">Features</a>
+    <a href="support.html">Support</a>
+    <a href="privacy-policy.html">Privacy</a>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-glow"></div>
+  <div class="badge">🧠 Free · No Ads · No Sign-up</div>
+  <h1>Train your<br><span class="cyan">brain</span> <span class="mag">daily</span></h1>
+  <p>Three fresh puzzles every morning — Anagram, Trivia, and Memory Match. Build your streak. Keep your mind sharp.</p>
+  <div class="hero-cta">
+    <a href="#" class="app-store-badge">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="white"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+      <div class="badge-text">
+        <span class="badge-sub">Download on the</span>
+        <span class="badge-main">App Store</span>
+      </div>
+    </a>
+    <a href="#games" class="btn-secondary">Learn more ↓</a>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- Games -->
+<section class="games" id="games">
+  <div class="section-label">Three Games · One App</div>
+  <h2 class="section-title">A new challenge<br>every single day</h2>
+  <p class="section-sub">Each puzzle is seeded by today's date — everyone around the world plays the same puzzles on the same day.</p>
+
+  <div class="games-grid">
+    <div class="game-card cyan-card">
+      <div class="game-icon">🔤</div>
+      <h3>Anagram</h3>
+      <p>A word is scrambled for you every day. Tap the letters to unscramble it. Use the hint if you get stuck — but try without it first! 500+ words in the bank.</p>
+    </div>
+    <div class="game-card mag-card">
+      <div class="game-icon">❓</div>
+      <h3>Daily Trivia</h3>
+      <p>10 questions drawn from 437 across Geography, Science, History, Math, Art, Literature, Animals, Music, Food, Sports, Technology and more.</p>
+    </div>
+    <div class="game-card purp-card">
+      <div class="game-icon">🃏</div>
+      <h3>Memory Match</h3>
+      <p>24 face-down cards in a 4×6 grid. Flip and find all 12 matching pairs. Earn up to 3 stars based on how few moves you use.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- Features -->
+<section class="features" id="features">
+  <div class="section-label">Why Daily Brain Games</div>
+  <h2 class="section-title">Simple. Clean.<br>No nonsense.</h2>
+
+  <div class="features-grid">
+    <div class="feature-item">
+      <span class="fi">📅</span>
+      <h4>Truly daily</h4>
+      <p>Puzzles reset every midnight. There's always something new waiting for you in the morning.</p>
+    </div>
+    <div class="feature-item">
+      <span class="fi">🔥</span>
+      <h4>Streak tracking</h4>
+      <p>A streak for each game. Play every day to keep them alive.</p>
+    </div>
+    <div class="feature-item">
+      <span class="fi">🔒</span>
+      <h4>Complete once</h4>
+      <p>Once you finish a game for the day it's locked. No replaying — just come back tomorrow.</p>
+    </div>
+    <div class="feature-item">
+      <span class="fi">🔔</span>
+      <h4>Smart notifications</h4>
+      <p>8am reminder — automatically cancelled if you've already played that day.</p>
+    </div>
+    <div class="feature-item">
+      <span class="fi">📱</span>
+      <h4>iPhone & iPad</h4>
+      <p>Fully responsive layouts that look great on every screen size.</p>
+    </div>
+    <div class="feature-item">
+      <span class="fi">🚫</span>
+      <h4>Ad-free · No account</h4>
+      <p>No ads, no sign-ups, no subscriptions. Just open the app and play.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<div class="cta-banner">
+  <div class="cta-inner">
+    <h2>Your daily puzzle<br>is waiting 🧠</h2>
+    <p>Free to download. Works on iPhone and iPad. New puzzles every morning.</p>
+    <a href="#" class="app-store-badge" style="display:inline-flex;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="white"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+      <div class="badge-text">
+        <span class="badge-sub">Download on the</span>
+        <span class="badge-main">App Store</span>
+      </div>
+    </a>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-links">
+    <a href="index.html">Home</a>
+    <a href="privacy-policy.html">Privacy Policy</a>
+    <a href="support.html">Support</a>
+  </div>
+  <p>© 2026 Daily Brain Games. All rights reserved.</p>
+</footer>
+
+</body>
+</html>
